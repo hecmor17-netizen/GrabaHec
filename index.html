@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrabaHec – Grabado Ácido</title>
+
+<style>
+body {
+  margin: 0;
+  background: #020617;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #fff;
+}
+
+/* CONTENEDOR PRINCIPAL */
+.app {
+  max-width: 420px;
+  margin: 10px auto;
+  background: #0f172a;
+  padding: 14px;
+  border-radius: 12px;
+}
+
+/* TÍTULO */
+h1 {
+  text-align: center;
+  margin: 6px 0 12px;
+  font-size: 22px;
+  letter-spacing: 1px;
+}
+
+/* CONTROLES */
+label {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+input, select, button {
+  width: 100%;
+  padding: 6px;
+  margin-top: 4px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+input[type="range"] {
+  padding: 0;
+}
+
+button {
+  background: linear-gradient(90deg,#22c55e,#16a34a);
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 10px;
+  padding: 8px;
+}
+
+/* PLANTILLA BLANCA */
+.plate-wrapper {
+  margin: 12px auto;
+  background: #ffffff;
+  padding: 8px;
+  border-radius: 10px;
+}
+
+/* CANVAS */
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #ffffff;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+  <h1>GrabaHec</h1>
+
+  <label>Patente</label>
+  <input id="patente" value="XBRT56" maxlength="6">
+
+  <label>Tipo de letra (Patente Chile)</label>
+  <select id="fontFamily">
+    <option value="Arial Black, Arial, sans-serif">Arial Black (Recomendada)</option>
+    <option value="Arial, sans-serif">Arial Bold</option>
+    <option value="DIN Alternate, DIN, Arial, sans-serif">DIN Alternate</option>
+    <option value="Helvetica, Arial, sans-serif">Helvetica</option>
+    <option value="sans-serif">Sans-serif estándar</option>
+  </select>
+
+  <label>Tamaño letra patente</label>
+  <input type="range" id="fontSize" min="36" max="80" value="60">
+
+  <label>Logo</label>
+  <input type="file" id="logoInput" accept="image/*">
+
+  <label>Tamaño logo</label>
+  <input type="range" id="logoSize" min="40" max="220" value="100">
+
+  <label>Cantidad de impresiones</label>
+  <input type="number" id="copies" value="1" min="1">
+
+  <button id="btnGenerar">Generar plantilla</button>
+
+  <div class="plate-wrapper">
+    <canvas id="canvas" width="380" height="180"></canvas>
+  </div>
+
+  <button id="btnPrint">Imprimir espejo</button>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+
+  const patenteInput = document.getElementById("patente");
+  const fontSizeInput = document.getElementById("fontSize");
+  const fontFamilyInput = document.getElementById("fontFamily");
+  const logoSizeInput = document.getElementById("logoSize");
+  const logoInput = document.getElementById("logoInput");
+
+  let logoImg = null;
+
+  function drawPlate() {
+    const patente = patenteInput.value.toUpperCase();
+    const fontSize = parseInt(fontSizeInput.value);
+    const fontFamily = fontFamilyInput.value;
+    const logoSize = parseInt(logoSizeInput.value);
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    if (logoImg) {
+      const logoHeight = logoSize * 0.45;
+      const logoX = canvas.width / 2 - logoSize / 2;
+      const logoY = (canvas.height * 0.35) - (logoHeight / 2);
+
+      ctx.drawImage(logoImg, logoX, logoY, logoSize, logoHeight);
+    }
+
+    ctx.fillStyle = "#000000";
+    ctx.font = `bold ${fontSize}px ${fontFamily}`;
+    ctx.fillText(patente, canvas.width / 2, canvas.height * 0.72);
+  }
+
+  document.getElementById("btnGenerar").onclick = drawPlate;
+  fontSizeInput.oninput = drawPlate;
+  fontFamilyInput.onchange = drawPlate;
+  logoSizeInput.oninput = drawPlate;
+
+  logoInput.addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    logoImg = new Image();
+    logoImg.onload = drawPlate;
+    logoImg.src = URL.createObjectURL(file);
+  });
+
+  drawPlate();
+});
+</script>
+
+</body>
+</html>
